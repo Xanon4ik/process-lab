@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#EEF3F4">
+  <title>Process Lab | Pipe Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="physics.js" defer></script>
+  <script src="animation.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Process Lab home"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8M14 4v9L7.5 24.5A2.3 2.3 0 0 0 9.5 28h13a2.3 2.3 0 0 0 2-3.5L18 13V4M10 21h12"/><path class="brand-liquid" d="M11 20h10l3.2 5.2a1.1 1.1 0 0 1-.9 1.8h-14a1.1 1.1 0 0 1-.9-1.8z"/></svg></span><span>Process<span class="brand-light"> Lab</span></span></a>
+      <div class="top-meta"><span class="live-led"></span> Live flow study</div>
+    </header>
+    <section class="hero" id="top">
+      <div><p class="eyebrow">A fluid mechanics experiment</p><h1>Flow, made visible.</h1></div>
+    </section>
+
+    <div class="experiment-workspace">
+    <section class="dye-experiment" aria-labelledby="dye-experiment-title">
+      <div class="dye-experiment-heading">
+        <div><p class="eyebrow">Osborne Reynolds' dye experiment · 1883</p><h2 id="dye-experiment-title">Follow the dye.</h2></div>
+        <p>A fine filament reveals how flow changes with the Reynolds number. This is an illustration, not CFD.</p>
+      </div>
+    </section>
+    <div class="tube-readout-row">
+      <div class="tube-visual">
+        <canvas id="pipe-canvas" role="img" aria-label="Illustration of dye flow in a glass tube. The filament changes from a straight line to waves and then turbulent mixing as Reynolds number rises."></canvas>
+      </div>
+      <div class="tube-readout">
+        <div class="re-number-block"><span class="result-label">Reynolds number</span><div class="gauge-number-readout"><strong id="gauge-number">—</strong><span>Re</span></div></div>
+        <div class="regime-summary"><div class="regime-banner"><span class="regime-dot" id="regime-dot"></span><span>Flow regime</span><strong id="regime-result">—</strong></div><span class="friction-note" id="friction-note"></span></div>
+      </div>
+    </div>
+      <div class="re-scale-panel">
+        <div class="re-scale-heading"><span>Reynolds number</span><span>Logarithmic scale · 1 to 2,000,000</span></div>
+        <div class="re-scale-axis" role="img" aria-label="Logarithmic Reynolds scale from 1 to 2,000,000, with ticks at 1, 100, 10,000, and 1,000,000. Laminar below 2,300, transitional from 2,300 to 4,000, and turbulent above 4,000.">
+          <div class="re-scale-track">
+            <span class="re-zone laminar-zone" id="laminar-zone"></span>
+            <span class="re-zone transition-zone" id="transition-zone"></span>
+            <span class="re-zone turbulent-zone" id="turbulent-zone"></span>
+            <span class="re-scale-indicator" id="gauge-needle"></span>
+            <span class="threshold-mark" id="threshold-2300" aria-hidden="true"></span>
+            <span class="threshold-mark" id="threshold-4000" aria-hidden="true"></span>
+          </div>
+          <div class="re-ticks" aria-hidden="true">
+            <span class="re-tick" id="gauge-tick-1"><i id="gauge-tick-line-1"></i><b id="gauge-tick-label-1">1</b></span>
+            <span class="re-tick" id="gauge-tick-100"><i id="gauge-tick-line-100"></i><b id="gauge-tick-label-100">100</b></span>
+            <span class="re-tick" id="gauge-tick-10000"><i id="gauge-tick-line-10000"></i><b id="gauge-tick-label-10000">10,000</b></span>
+            <span class="re-tick" id="gauge-tick-1000000"><i id="gauge-tick-line-1000000"></i><b id="gauge-tick-label-1000000">1,000,000</b></span>
+          </div>
+          <div class="re-threshold-labels"><span>Laminar &lt; 2,300</span><span>Transitional 2,300–4,000</span><span>Turbulent &gt; 4,000</span></div>
+        </div>
+      </div>
+
+    <section class="primary-controls" aria-label="Flow controls">
+      <section class="fluid-selector" aria-labelledby="fluid-title">
+        <div class="section-heading"><div><p class="eyebrow">Select a liquid</p><h2 id="fluid-title">Choose the fluid</h2></div><span class="unit-tag">ρ <span id="density-short">998</span> kg/m³</span></div>
+        <div class="presets" aria-label="Fluid presets">
+          <button type="button" class="preset-button water-button active" data-preset="water" aria-pressed="true"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Water</span><span class="bottle-formula">H₂O</span></button>
+          <button type="button" class="preset-button oil-button" data-preset="oil" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Oil</span><span class="bottle-formula">triglycerides</span></button>
+          <button type="button" class="preset-button honey-button" data-preset="honey" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Honey</span><span class="bottle-formula">sugar solution</span></button>
+        </div>
+        <button class="more-fluids-button" id="more-fluids-button" type="button" aria-expanded="false" aria-controls="more-fluids"><span>＋</span> More fluids <small>4</small></button>
+        <div class="presets extra-presets" id="more-fluids" hidden aria-label="More fluid presets">
+          <button type="button" class="preset-button ethanol-button" data-preset="ethanol" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Ethanol</span><span class="bottle-formula">C₂H₅OH</span></button>
+          <button type="button" class="preset-button glycerol-button" data-preset="glycerol" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Glycerol</span><span class="bottle-formula">C₃H₈O₃</span></button>
+          <button type="button" class="preset-button seawater-button" data-preset="seawater" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Seawater</span><span class="bottle-formula">saline</span></button>
+          <button type="button" class="preset-button milk-button" data-preset="milk" aria-pressed="false"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M12 3h12v7l4 5v26q0 4-4 4H12q-4 0-4-4V15l4-5z"/><path d="M12 3h12M8 18h20"/><path class="bottle-liquid" d="M9 25h18v15H9z"/></svg><span class="bottle-name">Milk</span><span class="bottle-formula">emulsion</span></button>
+        </div>
+        <p class="density-note" id="density-note">Water density: 998 kg/m³</p>
+      </section>
+      <div class="primary-range-controls">
+        <label class="control" for="flow-rate"><span class="control-top"><span>Flow rate <i>Q</i></span><output id="flow-value" for="flow-rate" aria-live="off">0.50 L/s</output></span><input id="flow-rate" type="range" min="0.01" max="5" step="0.01" value="0.5"><span class="range-ends"><span>0.01 L/s</span><span>5 L/s</span></span></label>
+        <label class="control" for="diameter"><span class="control-top"><span>Pipe diameter <i>D</i></span><output id="diameter-value" for="diameter" aria-live="off">25 mm</output></span><input id="diameter" type="range" min="10" max="100" step="1" value="25"><span class="range-ends"><span>10 mm</span><span>100 mm</span></span></label>
+        <details class="more-settings">
+          <summary>More settings</summary>
+          <div class="more-settings-content">
+            <label class="control" for="pipe-length"><span class="control-top"><span>Pipe length <i>L</i></span><output id="pipe-length-output" for="pipe-length" aria-live="off">10 m</output></span><input id="pipe-length" type="range" min="1" max="30" step="1" value="10"><span class="range-ends"><span>1 m</span><span>30 m</span></span></label>
+            <label class="control" for="roughness"><span class="control-top"><span>Absolute roughness <i>ε</i></span><output id="roughness-value" for="roughness" aria-live="off">0 mm · smooth</output></span><input id="roughness" type="range" min="0" max="1" step="0.01" value="0"><span class="range-ends"><span>0 mm</span><span>1 mm</span></span></label>
+            <label class="control" for="temperature"><span class="control-top"><span>Temperature <i>T</i></span><output id="temperature-value" for="temperature" aria-live="off">20 °C</output></span><input id="temperature" type="range" min="10" max="40" step="1" value="20"><span class="range-ends"><span>10 °C</span><span>40 °C</span></span></label>
+            <p class="temperature-note" id="temperature-note">Water properties are interpolated from cited near-atmospheric-pressure data.</p>
+            <p class="temperature-sources" id="temperature-sources" hidden>Sources: <a href="https://www.engineeringtoolbox.com/water-density-specific-weight-d_595.html" target="_blank" rel="noopener noreferrer">water density table</a> · <a href="https://www.engineeringtoolbox.com/water-dynamic-kinematic-viscosity-d_596.html" target="_blank" rel="noopener noreferrer">water viscosity table</a> · <a href="https://doi.org/10.1088/0026-1394/38/4/3" target="_blank" rel="noopener noreferrer">Tanaka et al. (2001), water density</a>.</p>
+            <label class="control" for="viscosity"><span class="control-top"><span>Dynamic viscosity <i>μ</i></span><output id="viscosity-value" for="viscosity" aria-live="off">0.0010 Pa·s</output></span><input id="viscosity" type="range" min="0.0005" max="10" step="any" value="0.001" aria-describedby="viscosity-help"><span class="range-ends"><span>0.0005 Pa·s</span><span>10 Pa·s</span></span><span class="sr-only" id="viscosity-help">Logarithmic scale</span></label>
+            <p class="scale-hint">Viscosity uses a logarithmic scale. Temperature data is applied when available.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="results-row" aria-label="Flow results">
+      <article class="result-value"><span>Mean velocity <i>v</i></span><strong id="velocity-result">—</strong><small>m/s</small></article>
+      <article class="result-value"><span>Pressure drop <i>Δp</i></span><strong id="pressure-result">—</strong><small>kPa</small></article>
+      <p class="correlation-note" id="correlation-note" hidden></p>
+    </section>
+    </div>
+
+    <section class="apparatus panel" aria-labelledby="apparatus-title">
+      <div class="panel-heading apparatus-heading"><div><p class="eyebrow">Connected vessels</p><h2 id="apparatus-title">Transfer between vessels</h2></div><span class="line-status"><i></i> <span id="line-state">Line charged</span></span></div>
+      <div class="apparatus-stage">
+        <svg class="process-svg" viewBox="0 0 1000 360" role="img" aria-labelledby="process-title process-desc" preserveAspectRatio="none">
+          <title id="process-title">Glass pipe process line</title><desc id="process-desc">Feed tank connects through a pump and valve to a glass tube and collecting flask.</desc>
+          <defs>
+            <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c5e5ee" stop-opacity=".18"/><stop offset=".48" stop-color="#5a8a9a" stop-opacity=".06"/><stop offset="1" stop-color="#b5dbe4" stop-opacity=".13"/></linearGradient>
+            <clipPath id="feed-liquid-clip"><rect id="feed-clip-rect" x="49" y="155" width="98" height="87"/></clipPath>
+            <clipPath id="collector-liquid-clip"><rect id="collector-clip-rect" x="845" y="193" width="120" height="40"/></clipPath>
+          </defs>
+          <path class="equipment" d="M42 72h112v165q0 12-12 12H54q-12 0-12-12z"/><path class="equipment-detail" d="M42 72h112M42 82h112"/>
+          <path id="feed-liquid" class="tank-fluid" clip-path="url(#feed-liquid-clip)" d="M49 110h98v123q0 9-9 9H58q-9 0-9-9z"/><path id="feed-liquid-level" class="liquid-level" d="M49 110q22-7 49 0t49 0"/>
+          <text class="equipment-label" x="98" y="54" text-anchor="middle">Feed tank</text><text class="small-label" x="98" y="221" text-anchor="middle">TK–01</text>
+          <path class="pipe-underlay" d="M154 178H858"/><path class="glass-tube" d="M154 160H858q13 0 13 13v10q0 13-13 13H154z"/>
+          <path class="glass-highlight" d="M160 165H854q9 0 9 8"/>
+          <g class="flange"><path d="M164 151v54M174 151v54M838 151v54M848 151v54"/><circle cx="164" cy="158" r="2"/><circle cx="164" cy="198" r="2"/><circle cx="848" cy="158" r="2"/><circle cx="848" cy="198" r="2"/></g>
+          <path class="symbol-line" d="M260 178h35m58 0h34"/><g id="pid-pump" class="pid-pump" role="button" tabindex="0" aria-label="Pause pump" aria-pressed="true"><circle class="pid-symbol pump-ring" cx="324" cy="178" r="29"/><path class="symbol-fill pump-rotor" d="M313 161l24 17-24 17z"/></g><text class="small-label" x="324" y="226" text-anchor="middle">P–01 · Pump</text>
+          <path class="symbol-line" d="M488 178h30m52 0h30"/><path class="pid-symbol" d="M518 160l26 18-26 18zM570 160l-26 18 26 18z"/><path class="symbol-line" d="M544 160v-28m-13 0h26"/><text class="small-label" x="544" y="226" text-anchor="middle">HV–01 · Valve</text>
+          <text class="small-label pipe-label" x="695" y="148" text-anchor="middle">Glass pipe · ID <tspan id="svg-diameter">25 mm</tspan></text>
+          <path class="equipment" d="M918 68h-49v53l-31 88q-7 20 14 20h98q21 0 14-20l-31-88V68h-15"/><path class="equipment-detail" d="M858 229q42 9 86 0M869 68h49M869 78h49"/>
+          <path id="collector-liquid" class="flask-fluid" clip-path="url(#collector-liquid-clip)" d="M878 145h33l35 77q4 11-9 11h-97q-13 0-9-11z"/><text class="equipment-label" x="894" y="47" text-anchor="middle">Collector</text><text class="small-label" x="894" y="258" text-anchor="middle">V–02 · Receiver</text>
+          <path class="direction-arrow" id="flow-direction-arrow" d="M195 268h590m-12-7 12 7-12 7"/><text class="small-label" x="490" y="291" text-anchor="middle">Flow direction</text>
+        </svg>
+      </div>
+      <div class="apparatus-caption"><span><b class="legend-swatch"></b> <span id="fluid-caption">Water · H₂O</span></span><span class="illustration-note">Vessel transfer illustration · levels are illustrative</span></div>
+      <div class="transfer-console">
+        <div class="transfer-direction"><p class="eyebrow">Flow direction</p><p><strong id="transfer-from">TK–01</strong><span id="direction-route-arrow" aria-hidden="true">⟶</span><strong id="transfer-to">V–02</strong><span class="transfer-rate-copy">Transfer rate <b id="transfer-readout">0.50 L/s</b></span></p><button class="direction-toggle" id="direction-button" type="button" aria-pressed="false" aria-label="Reverse flow from V–02 to TK–01"><span aria-hidden="true">⇄</span><span id="direction-button-label">Reverse flow</span></button><p class="transfer-hint" id="transfer-hint" hidden>Source vessel is empty. Switch the flow direction back to restart.</p></div>
+        <div class="transfer-actions"><span class="rate-label">Adjust rate</span><button class="rate-step-button" type="button" data-rate-step="-1" aria-label="Decrease flow rate">−</button><button class="rate-step-button" type="button" data-rate-step="1" aria-label="Increase flow rate">+</button><button class="start-button" id="pump-button" type="button" aria-pressed="true"><span class="button-led"></span><span id="pump-button-label">Pause pump</span></button></div>
+      </div>
+    </section>
+
+    <section class="limit-panel panel" aria-labelledby="limits-title">
+      <div><p class="eyebrow">Operating limits · verify for hardware</p><h2 id="limits-title">Simulator warning thresholds</h2><p class="limit-copy">Velocity: <strong id="velocity-limit-value">3.0 m/s</strong> · Pressure-drop alert: <strong id="pressure-limit-value">100 kPa</strong>. Verify both against the actual apparatus; the pressure threshold is provisional and must be checked against the glass pipe manufacturer's rating.</p></div>
+      <div class="limit-warning" id="limit-warning" hidden><strong>Operating limit exceeded</strong><ul id="limit-warning-list"></ul></div>
+    </section>
+
+    <details class="calculation-panel panel">
+      <summary><span>How it was calculated</span><span class="calculation-summary-note">Current formulas, substitutions, and units</span></summary>
+      <div class="calculation-grid" id="calculation-details"></div>
+    </details>
+
+    <section class="challenge panel" aria-labelledby="challenge-title">
+      <div class="challenge-copy"><p class="eyebrow">Lab challenge · honey</p><h2 id="challenge-title">Can you make honey turbulent?</h2><p id="challenge-distance">Current Re is <strong>—</strong>. Turbulence begins above Re 4,000.</p></div>
+      <button id="challenge-button" class="challenge-button" type="button">Try maximum honey flow <span aria-hidden="true">↗</span></button>
+      <p class="challenge-answer" id="challenge-answer" hidden></p>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Hydraulic performance</p><h2>Pressure drop vs. flow rate</h2></div><span class="unit-tag">Δp · kPa</span></div>
+      <div class="chart-wrap"><canvas id="pressure-chart" aria-label="Chart of pressure drop against flow rate"></canvas></div>
+      <p class="chart-status" id="chart-status">Chart will appear when available.</p>
+    </section>
+    <footer><span>Process Lab · Pipe flow study</span><span>Darcy–Weisbach · <span id="footer-length">10 m</span> test section · <span id="footer-roughness">smooth pipe</span></span></footer>
+    <p class="sr-only" id="flow-status-announcement" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <div class="mobile-results-bar" id="mobile-warning-bar" role="group" aria-label="Operating limit warning" hidden>
+    <span class="mobile-limit-indicator" id="mobile-limit-indicator">Limit</span>
+    <strong>Review the operating limits</strong>
+  </div>
+</body>
+</html>
